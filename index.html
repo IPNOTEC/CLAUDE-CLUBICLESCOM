@@ -1,0 +1,2085 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CLUBICLES · Vibe-Driven Workspaces</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+/* ═══════════════════════════════════════════
+   DESIGN TOKENS — LIGHT & DARK
+═══════════════════════════════════════════ */
+:root {
+  --bg:       #F5F4F0;
+  --surface:  #FFFFFF;
+  --surface2: #F0EFE9;
+  --border:   #E8E6DE;
+  --text:     #0D0D0D;
+  --text2:    #6B6860;
+  --text3:    #A8A49A;
+  --shadow:   0 2px 16px rgba(0,0,0,0.07);
+  --shadow-lg:0 8px 40px rgba(0,0,0,0.12);
+  --nav-bg:   rgba(255,255,255,0.92);
+  --input-bg: #F8F7F3;
+
+  /* VIBGYOR persona palette */
+  --V: #7B00E0;  /* Violet   — Visionary  */
+  --I: #3B4FD8;  /* Indigo   — Innovator  */
+  --B: #0090D8;  /* Blue     — Builder    */
+  --G: #35C400;  /* Green    — Creator    */
+  --Y: #D4B800;  /* Yellow   — Yogi       */
+  --O: #E06000;  /* Orange   — Organizer  */
+  --R: #D40018;  /* Red      — Researcher */
+  --Gy:#6B6860;  /* Grey     — Mentor     */
+  --W: #B0A898;  /* White    — Wellness   */
+  --Bk:#1A1A1A;  /* Black    — Founder    */
+}
+[data-theme="dark"] {
+  --bg:       #0A0A0F;
+  --surface:  #141420;
+  --surface2: #1E1E2E;
+  --border:   #2A2A3A;
+  --text:     #F0EFE9;
+  --text2:    #8A8880;
+  --text3:    #4A4840;
+  --shadow:   0 2px 16px rgba(0,0,0,0.4);
+  --shadow-lg:0 8px 40px rgba(0,0,0,0.6);
+  --nav-bg:   rgba(20,20,32,0.95);
+  --input-bg: #1A1A28;
+}
+
+/* ═══════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════ */
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  font-family:'Outfit',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+  transition:background 0.3s,color 0.3s;
+}
+
+/* ═══════════════════════════════════════════
+   PHONE FRAME
+═══════════════════════════════════════════ */
+.phone{
+  width:100%;
+  max-width:400px;
+  height:860px;
+  background:var(--surface);
+  border-radius:44px;
+  border:2px solid var(--border);
+  box-shadow:var(--shadow-lg);
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  position:relative;
+  transition:background 0.3s,border-color 0.3s;
+}
+@media(max-width:440px){
+  .phone{height:100svh;border-radius:0;border:none;max-width:100%;}
+  body{padding:0;}
+}
+
+/* ═══════════════════════════════════════════
+   SCROLL AREA
+═══════════════════════════════════════════ */
+.scroll{
+  flex:1;
+  overflow-y:auto;
+  padding:20px 20px 96px;
+  scroll-behavior:smooth;
+}
+.scroll::-webkit-scrollbar{width:3px;}
+.scroll::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+/* ═══════════════════════════════════════════
+   HEADER
+═══════════════════════════════════════════ */
+.hdr{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:24px;
+  padding-top:4px;
+}
+.logo{
+  font-size:1.4rem;
+  font-weight:900;
+  letter-spacing:-1px;
+  background:linear-gradient(135deg,#7B00E0,#0090D8,#35C400);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.hdr-right{display:flex;align-items:center;gap:8px;}
+
+/* Theme toggle */
+.theme-btn{
+  width:36px;height:36px;
+  border-radius:50%;
+  background:var(--surface2);
+  border:1.5px solid var(--border);
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--text2);
+  font-size:0.9rem;
+  transition:0.2s;
+  flex-shrink:0;
+}
+.theme-btn:hover{background:var(--border);}
+
+/* ═══════════════════════════════════════════
+   TYPOGRAPHY
+═══════════════════════════════════════════ */
+h2{font-size:1.6rem;font-weight:800;line-height:1.2;color:var(--text);}
+h3{font-size:1.1rem;font-weight:700;color:var(--text);}
+.sub{color:var(--text2);font-size:0.92rem;margin-top:6px;line-height:1.5;}
+.label{font-size:0.78rem;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;color:var(--text3);margin-bottom:8px;}
+
+/* ═══════════════════════════════════════════
+   CARDS
+═══════════════════════════════════════════ */
+.card{
+  background:var(--surface);
+  border-radius:20px;
+  padding:18px;
+  margin-bottom:14px;
+  border:1.5px solid var(--border);
+  box-shadow:var(--shadow);
+  transition:background 0.3s,border-color 0.3s;
+}
+.card-dark{
+  background:var(--text);
+  color:var(--bg);
+  border-color:transparent;
+}
+.card-dark .sub{color:rgba(255,255,255,0.55);}
+
+/* ═══════════════════════════════════════════
+   INPUTS
+═══════════════════════════════════════════ */
+input,select{
+  width:100%;
+  padding:14px 16px;
+  border-radius:14px;
+  border:1.5px solid var(--border);
+  background:var(--input-bg);
+  color:var(--text);
+  font-size:0.98rem;
+  font-family:'Outfit',sans-serif;
+  margin-bottom:12px;
+  transition:0.2s;
+}
+input:focus,select:focus{
+  outline:none;
+  border-color:#7B00E0;
+  box-shadow:0 0 0 3px rgba(123,0,224,0.1);
+}
+input::placeholder{color:var(--text3);}
+select option{background:var(--surface);color:var(--text);}
+
+/* ═══════════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════════ */
+.btn{
+  width:100%;
+  padding:15px 20px;
+  border-radius:14px;
+  font-size:1rem;
+  font-weight:700;
+  cursor:pointer;
+  transition:0.15s;
+  border:none;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  font-family:'Outfit',sans-serif;
+}
+.btn:active{transform:scale(0.98);}
+.btn-black{background:var(--text);color:var(--bg);}
+.btn-black:hover{opacity:0.88;}
+.btn-vibe{
+  background:linear-gradient(135deg,#7B00E0,#0090D8,#35C400);
+  color:#fff;
+  font-size:1.1rem;
+  letter-spacing:0.5px;
+  box-shadow:0 4px 20px rgba(123,0,224,0.3);
+  position:relative;overflow:hidden;
+}
+.btn-vibe::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.15),transparent);
+  transform:translateX(-100%);
+  animation:shimmer 2.5s infinite;
+}
+@keyframes shimmer{to{transform:translateX(100%);}}
+.btn-outline{background:transparent;border:2px solid var(--border);color:var(--text);}
+.btn-outline:hover{border-color:var(--text);background:var(--surface2);}
+.btn-sm{padding:10px 16px;font-size:0.88rem;border-radius:10px;width:auto;}
+.btn-connect{
+  background:var(--surface2);
+  border:1.5px solid var(--border);
+  color:var(--text);
+  padding:6px 14px;
+  border-radius:30px;
+  font-size:0.78rem;
+  font-weight:700;
+  cursor:pointer;
+  transition:0.2s;
+  white-space:nowrap;
+}
+.btn-connect:hover{background:var(--text);color:var(--bg);}
+.btn-connect.pinged{background:#35C400;color:#fff;border-color:#35C400;}
+
+/* ═══════════════════════════════════════════
+   LOCATION BADGE
+═══════════════════════════════════════════ */
+.loc-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--surface2);
+  border:1.5px solid var(--border);
+  padding:8px 14px;border-radius:30px;
+  font-size:0.82rem;font-weight:600;
+  color:var(--text2);
+  margin-bottom:20px;
+}
+.live-dot{
+  width:7px;height:7px;border-radius:50%;
+  background:#35C400;
+  box-shadow:0 0 6px #35C400;
+  animation:pulse 1.8s infinite;
+}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.35;}}
+
+/* ═══════════════════════════════════════════
+   VIBE / MOOD GRID
+═══════════════════════════════════════════ */
+.vibe-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  margin-bottom:20px;
+}
+.vibe{
+  padding:18px 8px 14px;
+  text-align:center;
+  border-radius:18px;
+  cursor:pointer;
+  transition:0.18s;
+  border:2px solid var(--border);
+  background:var(--surface2);
+  position:relative;
+  overflow:hidden;
+}
+.vibe i{font-size:1.6rem;display:block;margin-bottom:6px;}
+.vibe .vname{font-size:0.78rem;font-weight:700;display:block;}
+.vibe .vtag{font-size:0.65rem;color:var(--text3);display:block;margin-top:2px;}
+.vibe.selected{
+  border-width:2.5px;
+  transform:scale(0.97);
+  box-shadow:0 4px 16px rgba(0,0,0,0.15);
+}
+/* VIBGYOR colors per vibe */
+.vibe[data-mood="Visionary"].selected{background:#7B00E010;border-color:#7B00E0;color:#7B00E0;}
+.vibe[data-mood="Visionary"].selected i{color:#7B00E0;}
+.vibe[data-mood="Innovator"].selected{background:#3B4FD810;border-color:#3B4FD8;color:#3B4FD8;}
+.vibe[data-mood="Innovator"].selected i{color:#3B4FD8;}
+.vibe[data-mood="Builder"].selected{background:#0090D810;border-color:#0090D8;color:#0090D8;}
+.vibe[data-mood="Builder"].selected i{color:#0090D8;}
+.vibe[data-mood="Creator"].selected{background:#35C40010;border-color:#35C400;color:#35C400;}
+.vibe[data-mood="Creator"].selected i{color:#35C400;}
+.vibe[data-mood="Yogi"].selected{background:#D4B80010;border-color:#D4B800;color:#D4B800;}
+.vibe[data-mood="Yogi"].selected i{color:#D4B800;}
+.vibe[data-mood="Organizer"].selected{background:#E0600010;border-color:#E06000;color:#E06000;}
+.vibe[data-mood="Organizer"].selected i{color:#E06000;}
+.vibe[data-mood="Researcher"].selected{background:#D4001810;border-color:#D40018;color:#D40018;}
+.vibe[data-mood="Researcher"].selected i{color:#D40018;}
+.vibe[data-mood="Mentor"].selected{background:#6B686010;border-color:#6B6860;color:#6B6860;}
+.vibe[data-mood="Mentor"].selected i{color:#6B6860;}
+.vibe[data-mood="Wellness"].selected{background:#B0A89810;border-color:#B0A898;color:#B0A898;}
+.vibe[data-mood="Wellness"].selected i{color:#B0A898;}
+.vibe[data-mood="Founder"].selected{background:#1A1A1A10;border-color:#1A1A1A;color:#1A1A1A;}
+.vibe[data-mood="Founder"].selected i{color:#1A1A1A;}
+[data-theme="dark"] .vibe[data-mood="Founder"].selected{background:#ffffff10;border-color:#eee;color:#eee;}
+[data-theme="dark"] .vibe[data-mood="Founder"].selected i{color:#eee;}
+
+/* ═══════════════════════════════════════════
+   VIBE SCORE CARD
+═══════════════════════════════════════════ */
+.vibe-score-ring{
+  width:90px;height:90px;
+  border-radius:50%;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  font-family:'Space Mono',monospace;
+  margin:0 auto 12px;
+  border:3px solid;
+  transition:0.3s;
+}
+.vibe-score-ring .score-num{font-size:1.8rem;font-weight:700;line-height:1;}
+.vibe-score-ring .score-lbl{font-size:0.6rem;text-transform:uppercase;letter-spacing:1px;margin-top:2px;}
+
+.time-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;}
+.slot{
+  padding:12px 6px;
+  border-radius:12px;
+  text-align:center;
+  border:1.5px solid var(--border);
+  background:var(--surface2);
+  cursor:pointer;
+  transition:0.18s;
+}
+.slot.rec{border-color:#35C400;background:#35C40008;}
+.slot.rec .slot-time{color:#35C400;}
+.slot.selected-slot{background:var(--text);color:var(--bg);}
+.slot.selected-slot .slot-occ{color:rgba(255,255,255,0.6);}
+.slot-time{font-size:0.82rem;font-weight:700;display:block;}
+.slot-occ{font-size:0.68rem;color:var(--text3);display:block;margin-top:3px;}
+.slot-tag{font-size:0.62rem;display:block;margin-top:2px;font-weight:600;}
+
+/* ═══════════════════════════════════════════
+   SPACE CARD (explore list)
+═══════════════════════════════════════════ */
+.space-card{
+  background:var(--surface);
+  border-radius:20px;
+  border:1.5px solid var(--border);
+  overflow:hidden;
+  margin-bottom:14px;
+  cursor:pointer;
+  transition:0.2s;
+  box-shadow:var(--shadow);
+}
+.space-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);}
+.space-card.selected-space{border-width:2.5px;}
+.space-thumb{
+  height:110px;
+  background:var(--surface2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:2.5rem;
+  position:relative;
+  overflow:hidden;
+}
+.space-thumb-gradient{
+  position:absolute;inset:0;
+  opacity:0.35;
+}
+.space-body{padding:14px;}
+.space-name{font-size:1rem;font-weight:700;}
+.space-loc{font-size:0.8rem;color:var(--text2);margin-top:2px;}
+.space-row{display:flex;justify-content:space-between;align-items:center;margin-top:10px;}
+.occ-bar{height:4px;background:var(--border);border-radius:4px;flex:1;margin:0 10px;}
+.occ-fill{height:4px;border-radius:4px;transition:width 0.5s;}
+.space-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
+.badge{
+  font-size:0.68rem;font-weight:600;
+  padding:4px 10px;border-radius:30px;
+  background:var(--surface2);color:var(--text2);
+  border:1px solid var(--border);
+}
+
+/* ═══════════════════════════════════════════
+   SPACE DETAIL PAGE
+═══════════════════════════════════════════ */
+.detail-hero{
+  height:180px;
+  border-radius:20px;
+  overflow:hidden;
+  margin-bottom:16px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:4rem;
+  position:relative;
+}
+.detail-hero-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(0,0,0,0.5),transparent);
+}
+.detail-hero-label{
+  position:absolute;bottom:14px;left:16px;
+  color:#fff;font-weight:800;font-size:1.3rem;
+}
+
+/* ═══════════════════════════════════════════
+   ROOM VIEW — PERSONA DOTS
+═══════════════════════════════════════════ */
+.room-grid{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:8px;
+  margin:12px 0;
+}
+.persona-dot{
+  aspect-ratio:1;
+  border-radius:8px;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  font-size:0.6rem;font-weight:700;
+  cursor:default;
+  position:relative;
+  transition:0.2s;
+  color:#fff;
+}
+.persona-dot.available{
+  background:var(--surface2);
+  border:1.5px dashed var(--border);
+  color:var(--text3);
+  font-size:0.55rem;
+}
+.persona-dot.networking{cursor:pointer;}
+.persona-dot.networking:hover{transform:scale(1.08);}
+.persona-dot .dot-initial{font-size:0.9rem;font-weight:800;line-height:1;}
+.persona-dot .dot-name{font-size:0.5rem;margin-top:2px;opacity:0.8;text-align:center;line-height:1.1;}
+.connect-overlay{
+  position:absolute;inset:0;
+  background:rgba(0,0,0,0.75);
+  border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;transition:0.18s;
+  font-size:0.55rem;font-weight:700;color:#fff;
+}
+.persona-dot.networking:hover .connect-overlay{opacity:1;}
+
+/* ═══════════════════════════════════════════
+   CONNECT MODAL
+═══════════════════════════════════════════ */
+.modal-overlay{
+  position:absolute;inset:0;
+  background:rgba(0,0,0,0.5);
+  backdrop-filter:blur(4px);
+  z-index:200;
+  display:flex;align-items:flex-end;
+  animation:fadeIn 0.2s;
+}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.modal-sheet{
+  background:var(--surface);
+  border-radius:28px 28px 0 0;
+  padding:24px;
+  width:100%;
+  animation:slideUp 0.25s ease;
+}
+@keyframes slideUp{from{transform:translateY(40px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.modal-handle{width:40px;height:4px;background:var(--border);border-radius:4px;margin:0 auto 20px;}
+
+/* ═══════════════════════════════════════════
+   BOOKING PASS ANIMATION
+═══════════════════════════════════════════ */
+.pass-overlay{
+  position:absolute;inset:0;
+  background:var(--bg);
+  z-index:300;
+  display:flex;align-items:center;justify-content:center;
+  flex-direction:column;
+  padding:24px;
+}
+.pass-card{
+  width:100%;
+  background:var(--text);
+  color:var(--bg);
+  border-radius:24px;
+  padding:28px;
+  position:relative;
+  overflow:hidden;
+  animation:passReveal 0.5s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes passReveal{from{transform:scale(0.7) rotate(-4deg);opacity:0;}to{transform:scale(1) rotate(0);opacity:1;}}
+.pass-card::before{
+  content:'';position:absolute;top:-40px;right:-40px;
+  width:160px;height:160px;border-radius:50%;
+  background:rgba(255,255,255,0.05);
+}
+.pass-title{font-size:0.7rem;text-transform:uppercase;letter-spacing:2px;opacity:0.5;margin-bottom:4px;}
+.pass-space{font-size:1.6rem;font-weight:900;line-height:1.1;}
+.pass-row{display:flex;justify-content:space-between;margin-top:20px;}
+.pass-col .pt{font-size:0.68rem;opacity:0.5;text-transform:uppercase;letter-spacing:0.8px;}
+.pass-col .pv{font-size:1rem;font-weight:700;margin-top:2px;font-family:'Space Mono',monospace;}
+.pass-qr{
+  width:70px;height:70px;
+  background:white;
+  border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  margin-top:20px;
+}
+.pass-qr img{width:60px;border-radius:6px;}
+.confetti-wrap{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+.conf{
+  position:absolute;
+  width:8px;height:8px;
+  border-radius:2px;
+  animation:fall 1.2s ease-in forwards;
+}
+@keyframes fall{
+  0%{transform:translateY(-20px) rotate(0deg);opacity:1;}
+  100%{transform:translateY(800px) rotate(720deg);opacity:0;}
+}
+
+/* ═══════════════════════════════════════════
+   PROFILE CARD
+═══════════════════════════════════════════ */
+.profile-card{
+  border-radius:20px;
+  padding:20px;
+  margin-bottom:14px;
+  position:relative;
+  overflow:hidden;
+  border:2px solid;
+}
+.profile-avatar{
+  width:56px;height:56px;
+  border-radius:16px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;font-weight:900;
+  color:#fff;
+  margin-bottom:12px;
+  font-family:'Space Mono',monospace;
+}
+.profile-name{font-size:1.2rem;font-weight:800;}
+.profile-vibe{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 12px;border-radius:30px;
+  font-size:0.78rem;font-weight:700;
+  margin-top:8px;
+  color:#fff;
+}
+.profile-meta{display:flex;gap:16px;margin-top:14px;}
+.pm-item .pm-val{font-size:1.1rem;font-weight:800;font-family:'Space Mono',monospace;}
+.pm-item .pm-label{font-size:0.68rem;color:var(--text2);margin-top:1px;}
+
+/* ═══════════════════════════════════════════
+   CHAT
+═══════════════════════════════════════════ */
+.chat-box{
+  background:var(--surface2);
+  border-radius:16px;padding:12px;
+  height:180px;overflow-y:auto;
+  margin-bottom:12px;
+  transition:background 0.3s;
+}
+.chat-box::-webkit-scrollbar{width:2px;}
+.chat-box::-webkit-scrollbar-thumb{background:var(--border);}
+.msg{margin-bottom:12px;}
+.msg-name{font-size:0.72rem;font-weight:700;margin-bottom:3px;}
+.msg-bubble{
+  background:var(--surface);
+  padding:10px 14px;
+  border-radius:4px 16px 16px 16px;
+  font-size:0.88rem;
+  border:1px solid var(--border);
+  display:inline-block;
+  max-width:85%;
+}
+.msg.self{text-align:right;}
+.msg.self .msg-bubble{background:var(--text);color:var(--bg);border:none;border-radius:16px 4px 16px 16px;}
+.chat-input-row{display:flex;gap:8px;}
+.chat-input-row input{flex:1;margin:0;border-radius:12px;padding:12px 14px;}
+.chat-input-row .btn{width:auto;padding:12px 16px;border-radius:12px;}
+
+/* ═══════════════════════════════════════════
+   BOTTOM NAV
+═══════════════════════════════════════════ */
+.bnav{
+  position:absolute;bottom:0;left:0;right:0;
+  background:var(--nav-bg);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  border-top:1px solid var(--border);
+  display:flex;
+  padding:12px 8px 24px;
+  z-index:100;
+  transition:background 0.3s;
+}
+.nav-item{
+  flex:1;
+  text-align:center;
+  display:flex;flex-direction:column;align-items:center;
+  gap:3px;
+  color:var(--text3);
+  cursor:pointer;
+  font-size:0.7rem;font-weight:600;
+  transition:0.18s;
+  padding:6px 4px;
+  border-radius:12px;
+}
+.nav-item i{font-size:1.15rem;}
+.nav-item.active{color:var(--text);}
+.nav-item.active i{font-size:1.2rem;}
+.nav-dot{width:4px;height:4px;border-radius:50%;margin:0 auto;background:var(--text);display:none;}
+.nav-item.active .nav-dot{display:block;}
+.nav-upgrade{
+  font-size:0.58rem;
+  background:linear-gradient(135deg,#7B00E0,#35C400);
+  color:#fff;
+  padding:2px 6px;
+  border-radius:6px;
+  font-weight:700;
+}
+
+/* ═══════════════════════════════════════════
+   PAN VERIFICATION
+═══════════════════════════════════════════ */
+.pan-state{
+  border-radius:14px;
+  padding:14px;
+  margin-top:8px;
+  display:flex;align-items:center;gap:12px;
+  font-size:0.88rem;
+  border:1.5px solid var(--border);
+  background:var(--surface2);
+}
+.pan-state.verifying{border-color:#D4B800;}
+.pan-state.verified{border-color:#35C400;background:#35C40008;}
+.pan-state.error{border-color:#D40018;background:#D4001808;}
+.pan-icon{font-size:1.4rem;flex-shrink:0;}
+.digilocker-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:linear-gradient(135deg,#1a3a7c,#0f5fb0);
+  color:#fff;
+  padding:8px 14px;border-radius:10px;
+  font-size:0.8rem;font-weight:700;
+  margin-top:10px;
+}
+.spinner{
+  width:18px;height:18px;
+  border:2.5px solid var(--border);
+  border-top-color:#D4B800;
+  border-radius:50%;
+  animation:spin 0.7s linear infinite;
+  flex-shrink:0;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ═══════════════════════════════════════════
+   OWNER DASHBOARD
+═══════════════════════════════════════════ */
+.rev-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:11px 0;
+  border-bottom:1px solid var(--border);
+  font-size:0.92rem;
+}
+.rev-row:last-child{border:none;}
+.rev-val{font-family:'Space Mono',monospace;font-weight:700;}
+.chart-wrap{height:180px;position:relative;}
+.metric-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;}
+.metric-box{
+  background:var(--surface2);
+  border-radius:14px;padding:12px;
+  text-align:center;
+  border:1.5px solid var(--border);
+}
+.metric-box .mv{font-size:1.15rem;font-weight:800;font-family:'Space Mono',monospace;}
+.metric-box .ml{font-size:0.65rem;color:var(--text2);margin-top:2px;text-transform:uppercase;letter-spacing:0.5px;}
+
+/* ═══════════════════════════════════════════
+   ALPHA DASHBOARD
+═══════════════════════════════════════════ */
+.alpha-hero{
+  background:linear-gradient(135deg,#7B00E0,#3B4FD8);
+  border-radius:20px;
+  padding:20px;
+  color:#fff;
+  margin-bottom:14px;
+  position:relative;overflow:hidden;
+}
+.alpha-hero::after{
+  content:'◆';
+  position:absolute;right:-20px;top:-20px;
+  font-size:120px;opacity:0.07;
+}
+
+/* ═══════════════════════════════════════════
+   DASHBOARD EXPAND
+═══════════════════════════════════════════ */
+.expand-dash-btn{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 18px;
+  background:var(--surface2);
+  border:1.5px solid var(--border);
+  border-radius:16px;
+  cursor:pointer;
+  margin-bottom:14px;
+  transition:0.2s;
+  color:var(--text);
+  font-weight:600;
+}
+.expand-dash-btn:hover{background:var(--border);}
+.expand-dash-btn i{color:var(--text2);}
+.dash-panel{
+  border:1.5px solid var(--border);
+  border-radius:20px;
+  overflow:hidden;
+  margin-bottom:14px;
+  animation:fadeIn 0.3s;
+}
+.dash-panel-hdr{
+  padding:14px 16px;
+  background:var(--surface2);
+  border-bottom:1px solid var(--border);
+  font-weight:700;font-size:0.92rem;
+  display:flex;align-items:center;gap:8px;
+}
+.dash-panel-body{padding:14px;}
+.net-space-row{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 0;
+  border-bottom:1px solid var(--border);
+  cursor:pointer;
+  transition:0.15s;
+}
+.net-space-row:last-child{border:none;}
+.net-space-row:hover{opacity:0.75;}
+.nsr-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0;}
+.nsr-name{flex:1;font-size:0.88rem;font-weight:600;}
+.nsr-occ{font-size:0.8rem;font-family:'Space Mono',monospace;}
+.booking-row{
+  display:flex;align-items:center;gap:10px;
+  padding:10px;
+  background:var(--surface2);
+  border-radius:12px;
+  margin-bottom:8px;
+}
+.br-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+
+/* ═══════════════════════════════════════════
+   UTILITY
+═══════════════════════════════════════════ */
+.hidden{display:none!important;}
+.divider{height:1px;background:var(--border);margin:14px 0;}
+.pill{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:5px 12px;border-radius:30px;
+  font-size:0.75rem;font-weight:600;
+  background:var(--surface2);color:var(--text2);
+  border:1px solid var(--border);
+}
+.back-btn{
+  width:36px;height:36px;
+  border-radius:50%;
+  background:var(--surface2);
+  border:1.5px solid var(--border);
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--text);
+  flex-shrink:0;
+}
+.section-enter{animation:enterAnim 0.3s ease;}
+@keyframes enterAnim{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+.flex-row{display:flex;gap:10px;align-items:center;}
+.vote-row{display:flex;gap:8px;margin-top:10px;}
+.vote-row .btn{flex:1;padding:10px;}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+
+  <!-- ████████████████████████████████████████
+       SCROLL AREA
+  ████████████████████████████████████████ -->
+  <div class="scroll" id="scrollArea">
+
+    <!-- ══════════════════════════════════════
+         VIEW 1: QR LANDING / VIBE PICK
+    ══════════════════════════════════════ -->
+    <div id="v-qr" class="section-enter">
+      <div class="hdr">
+        <span class="logo">CLUBICLES</span>
+        <div class="hdr-right">
+          <div class="theme-btn" id="themeToggle" title="Toggle theme">
+            <i class="fa-solid fa-circle-half-stroke"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="loc-badge">
+        <span class="live-dot"></span>
+        <i class="fa-solid fa-location-dot"></i>
+        Indiranagar.05 Cafe
+      </div>
+
+      <h2>What's your vibe today?</h2>
+      <p class="sub">Pick your persona — we'll match you with the right seat, people, and time.</p>
+
+      <div style="height:14px;"></div>
+
+      <div class="vibe-grid" id="vibeGrid">
+        <div class="vibe" data-mood="Visionary" data-color="#7B00E0">
+          <i class="fa-solid fa-eye" style="color:#7B00E0;"></i>
+          <span class="vname">Visionary</span><span class="vtag">V · Violet</span>
+        </div>
+        <div class="vibe selected" data-mood="Creator" data-color="#35C400">
+          <i class="fa-solid fa-pen-nib" style="color:#35C400;"></i>
+          <span class="vname">Creator</span><span class="vtag">G · Green</span>
+        </div>
+        <div class="vibe" data-mood="Builder" data-color="#0090D8">
+          <i class="fa-solid fa-screwdriver-wrench" style="color:#0090D8;"></i>
+          <span class="vname">Builder</span><span class="vtag">B · Blue</span>
+        </div>
+        <div class="vibe" data-mood="Innovator" data-color="#3B4FD8">
+          <i class="fa-solid fa-lightbulb" style="color:#3B4FD8;"></i>
+          <span class="vname">Innovator</span><span class="vtag">I · Indigo</span>
+        </div>
+        <div class="vibe" data-mood="Yogi" data-color="#D4B800">
+          <i class="fa-solid fa-leaf" style="color:#D4B800;"></i>
+          <span class="vname">Yogi</span><span class="vtag">Y · Yellow</span>
+        </div>
+        <div class="vibe" data-mood="Organizer" data-color="#E06000">
+          <i class="fa-solid fa-list-check" style="color:#E06000;"></i>
+          <span class="vname">Organizer</span><span class="vtag">O · Orange</span>
+        </div>
+        <div class="vibe" data-mood="Researcher" data-color="#D40018">
+          <i class="fa-solid fa-flask" style="color:#D40018;"></i>
+          <span class="vname">Researcher</span><span class="vtag">R · Red</span>
+        </div>
+        <div class="vibe" data-mood="Mentor" data-color="#6B6860">
+          <i class="fa-solid fa-handshake" style="color:#6B6860;"></i>
+          <span class="vname">Mentor</span><span class="vtag">Gy · Grey</span>
+        </div>
+        <div class="vibe" data-mood="Founder" data-color="#1A1A1A">
+          <i class="fa-solid fa-rocket" style="color:#1A1A1A;"></i>
+          <span class="vname">Founder</span><span class="vtag">Bk · Black</span>
+        </div>
+      </div>
+
+      <button class="btn btn-vibe" id="continueVibeBtn">
+        <i class="fa-solid fa-wand-magic-sparkles"></i> VIBE CHECK
+      </button>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         VIEW 2: VIBE SCORE + TIME SLOTS
+    ══════════════════════════════════════ -->
+    <div id="v-score" class="hidden section-enter">
+      <div class="hdr">
+        <div class="back-btn" id="backToVibeBtn"><i class="fa-solid fa-arrow-left"></i></div>
+        <span class="logo">CLUBICLES</span>
+        <div class="theme-btn" id="themeToggle2"><i class="fa-solid fa-circle-half-stroke"></i></div>
+      </div>
+
+      <div class="card" style="text-align:center;padding:24px 20px;">
+        <div class="label" style="margin-bottom:16px;">your vibe score</div>
+        <div class="vibe-score-ring" id="vibeScoreRing">
+          <span class="score-num" id="vibeScoreNum">87</span>
+          <span class="score-lbl" id="vibeScoreMood">CREATOR</span>
+        </div>
+        <div id="vibeScoreDesc" style="font-size:0.88rem;color:var(--text2);margin:10px 0 0;line-height:1.5;"></div>
+      </div>
+
+      <div class="card">
+        <div class="label">recommended time slots · today</div>
+        <p class="sub" style="margin-bottom:12px;font-size:0.82rem;">Based on your vibe + space occupancy patterns</p>
+        <div class="time-slots" id="timeSlotsGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="label">best matching spaces</div>
+        <div id="matchedSpaces"></div>
+      </div>
+
+      <button class="btn btn-black" id="goToLoginBtn">
+        <i class="fa-solid fa-arrow-right"></i> Continue to Book
+      </button>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         VIEW 3: LOGIN
+    ══════════════════════════════════════ -->
+    <div id="v-login" class="hidden section-enter">
+      <div class="hdr">
+        <div class="back-btn" id="backToScoreBtn"><i class="fa-solid fa-arrow-left"></i></div>
+        <span class="logo">CLUBICLES</span>
+        <div class="theme-btn" id="themeToggle3"><i class="fa-solid fa-circle-half-stroke"></i></div>
+      </div>
+
+      <div style="text-align:center;margin:20px 0 28px;">
+        <div style="width:72px;height:72px;background:var(--surface2);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;border:2px solid var(--border);">
+          <i class="fa-solid fa-wifi" style="font-size:1.8rem;color:#7B00E0;"></i>
+        </div>
+        <h2 style="font-size:1.4rem;">Verify to join the space</h2>
+        <p class="sub" style="margin-top:6px;">Get the Wi-Fi pass and enter the network</p>
+      </div>
+
+      <div class="card">
+        <input type="tel" placeholder="Phone Number (+91)" id="phoneInput" value="9876543210">
+        <input type="text" placeholder="Your Name" id="nameInput" value="Alex">
+        <button class="btn btn-black" id="joinSpaceBtn">
+          <i class="fa-solid fa-check"></i> Verify & Join
+        </button>
+      </div>
+
+      <div class="divider"></div>
+      <p style="text-align:center;font-size:0.82rem;color:var(--text2);margin-bottom:14px;">Space Owner or Alpha Investor?</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <button class="btn btn-outline btn-sm" id="goOwnerLoginBtn" style="width:100%;padding:12px;">
+          <i class="fa-solid fa-building"></i> Owner Login
+        </button>
+        <button class="btn btn-outline btn-sm" id="goAlphaLoginBtn" style="width:100%;padding:12px;">
+          <i class="fa-solid fa-gem"></i> Alpha Login
+        </button>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         VIEW 4: SPACE DETAIL
+    ══════════════════════════════════════ -->
+    <div id="v-spacedetail" class="hidden section-enter">
+      <div class="hdr">
+        <div class="back-btn" id="backFromDetailBtn"><i class="fa-solid fa-arrow-left"></i></div>
+        <span id="detailSpaceTitle" style="font-weight:700;font-size:1rem;">Space Detail</span>
+        <div class="theme-btn" id="themeToggle4"><i class="fa-solid fa-circle-half-stroke"></i></div>
+      </div>
+
+      <div class="detail-hero" id="detailHero">
+        <div class="detail-hero-overlay"></div>
+        <div class="detail-hero-label" id="detailHeroName">Space Name</div>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+        <span class="pill"><i class="fa-solid fa-location-dot"></i> <span id="detailLoc">—</span></span>
+        <span class="pill" id="detailOccPill">—</span>
+        <span class="pill" id="detailTypePill">—</span>
+      </div>
+
+      <div class="card">
+        <div class="label">amenities</div>
+        <div id="detailAmenities" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div class="label" style="margin:0;">who's here now</div>
+          <span style="font-size:0.75rem;color:var(--text2);" id="detailHereCount">14 people</span>
+        </div>
+        <div class="room-grid" id="roomGrid"></div>
+        <p style="font-size:0.72rem;color:var(--text3);margin-top:8px;"><i class="fa-solid fa-info-circle"></i> Square = persona color · Tap networking people to connect</p>
+      </div>
+
+      <button class="btn btn-vibe" id="bookThisSpaceBtn">
+        <i class="fa-solid fa-calendar-check"></i> Book This Space
+      </button>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         VIEW 5: USER DASHBOARD
+    ══════════════════════════════════════ -->
+    <div id="v-user" class="hidden section-enter">
+      <div class="hdr">
+        <span class="logo">CLUBICLES</span>
+        <div class="hdr-right">
+          <div class="theme-btn" id="themeToggle5"><i class="fa-solid fa-circle-half-stroke"></i></div>
+          <img id="userAvatarImg" src="" style="width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid var(--border);">
+        </div>
+      </div>
+
+      <!-- Profile Card -->
+      <div class="profile-card" id="profileCard" style="margin-bottom:14px;">
+        <div class="profile-avatar" id="profileAvatar">A</div>
+        <div class="profile-name" id="profileName">Alex</div>
+        <p class="sub" style="font-size:0.82rem;" id="profileSub">Member since today</p>
+        <div class="profile-vibe" id="profileVibeBadge">
+          <i class="fa-solid fa-circle"></i> <span id="profileVibeName">Creator</span>
+        </div>
+        <div class="profile-meta">
+          <div class="pm-item"><div class="pm-val" id="pmBookings">0</div><div class="pm-label">Bookings</div></div>
+          <div class="pm-item"><div class="pm-val">47</div><div class="pm-label">Vibe Score</div></div>
+          <div class="pm-item"><div class="pm-val">Day 1</div><div class="pm-label">Streak</div></div>
+        </div>
+      </div>
+
+      <!-- Connected card -->
+      <div class="card card-dark">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div>
+            <div style="color:#35C400;font-size:0.75rem;font-weight:700;margin-bottom:4px;"><span class="live-dot" style="display:inline-block;vertical-align:middle;margin-right:5px;"></span>CONNECTED</div>
+            <div style="font-size:1.2rem;font-weight:800;">Indiranagar.05</div>
+            <div style="font-size:0.85rem;opacity:0.6;margin-top:4px;">Wi-Fi: <span style="font-family:'Space Mono';font-weight:700;letter-spacing:1px;opacity:1;">CLUB-882X</span></div>
+          </div>
+          <div style="background:rgba(255,255,255,0.1);padding:10px 14px;border-radius:12px;text-align:center;">
+            <div style="font-size:1.3rem;font-weight:800;" id="hereNowCount">14</div>
+            <div style="font-size:0.62rem;opacity:0.6;text-transform:uppercase;letter-spacing:0.5px;">Here Now</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Expand Dashboard Button -->
+      <div class="expand-dash-btn" id="expandDashBtn">
+        <span><i class="fa-solid fa-chart-network" style="margin-right:8px;"></i>Network Dashboard</span>
+        <i class="fa-solid fa-chevron-down" id="expandDashIcon"></i>
+      </div>
+      <div id="userDashPanel" class="hidden">
+        <!-- Full network map -->
+        <div class="dash-panel">
+          <div class="dash-panel-hdr"><i class="fa-solid fa-building"></i> All Network Spaces</div>
+          <div class="dash-panel-body" id="networkSpacesList"></div>
+        </div>
+        <!-- Chart -->
+        <div class="dash-panel">
+          <div class="dash-panel-hdr"><i class="fa-solid fa-chart-bar"></i> Network Occupancy Today</div>
+          <div class="dash-panel-body">
+            <div class="chart-wrap"><canvas id="userOccChart"></canvas></div>
+          </div>
+        </div>
+        <!-- Bookings -->
+        <div class="dash-panel">
+          <div class="dash-panel-hdr"><i class="fa-regular fa-calendar"></i> My Bookings</div>
+          <div class="dash-panel-body" id="bookingHistory"></div>
+        </div>
+      </div>
+
+      <!-- Chat -->
+      <div class="card">
+        <h3 style="margin-bottom:12px;font-size:1rem;"><i class="fa-regular fa-comments"></i> Local Chatter</h3>
+        <div class="chat-box" id="chatContainer">
+          <div class="msg">
+            <div class="msg-name" style="color:#3B4FD8;">Priya · Founder</div>
+            <div class="msg-bubble">Anyone want to split a pot of green tea? 🍵</div>
+          </div>
+          <div class="msg">
+            <div class="msg-name" style="color:#35C400;">Rahul · Creator</div>
+            <div class="msg-bubble">Corner desk is 🔥 today. Cold brew 10/10.</div>
+          </div>
+        </div>
+        <div class="chat-input-row">
+          <input type="text" id="chatInput" placeholder="Say hi to the room...">
+          <button class="btn btn-black" id="sendChatBtn" style="width:auto;padding:12px 16px;"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+      </div>
+
+      <!-- Space Decision Vote -->
+      <div class="card" style="border-left:3px solid #7B00E0;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+          <h3 style="font-size:0.95rem;">Space Vote</h3>
+          <span style="background:#eab30815;color:#d97706;padding:3px 8px;border-radius:6px;font-size:0.7rem;font-weight:700;"><i class="fa-solid fa-bolt"></i> Active</span>
+        </div>
+        <p class="sub" style="font-size:0.83rem;margin-bottom:0;">Switch background music to Lo-Fi Beats after 2 PM?</p>
+        <div class="vote-row">
+          <button class="btn btn-outline" id="voteYes" style="padding:10px;">👍 Yes (<span id="yesCount">12</span>)</button>
+          <button class="btn btn-outline" id="voteNo" style="padding:10px;">👎 No (<span id="noCount">3</span>)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         VIEW 6: OWNER LOGIN
+    ══════════════════════════════════════ -->
+    <div id="v-ownerlogin" class="hidden section-enter">
+      <div class="hdr">
+        <div class="back-btn" id="backFromOwnerLoginBtn"><i class="fa-solid fa-arrow-left"></i></div>
+        <span class="logo">CLUBICLES</span>
+        <div class="theme-btn" id="themeToggle6"><i class="fa-solid fa-circle-half-stroke"></i></div>
+      </div>
+      <h2>Space Owner</h2>
+      <p class="sub" style="margin-bottom:24px;">Verify your PAN to access your dashboard</p>
+      <div class="card">
+        <div class="label">PAN Card Number</div>
+        <input type="text" id="ownerPanInput" placeholder="e.g. ABCDE1234F" maxlength="10" style="text-transform:uppercase;font-family:'Space Mono';letter-spacing:2px;">
+        <div id="ownerPanState" class="hidden"></div>
+        <button class="btn btn-black" id="ownerPanBtn" style="margin-top:8px;">
+          <i class="fa-solid fa-id-card"></i> Verify PAN
+        </button>
+        <div id="ownerDigilocker" class="hidden" style="margin-top:12px;text-align:center;">
+          <div class="digilocker-badge"><i class="fa-solid fa-shield-halved"></i> DigiLocker Verified</div>
+        </div>
+      </div>
+      <input type="text" id="ownerNameInput" placeholder="Your Name" value="Rajesh" class="hidden" id="ownerNameInput2">
+      <button class="btn btn-vibe hidden" id="ownerEnterBtn">Enter Owner Dashboard <i class="fa-solid fa-arrow-right"></i></button>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         VIEW 7: OWNER DASHBOARD
+    ══════════════════════════════════════ -->
+    <div id="v-owner" class="hidden section-enter">
+      <div class="hdr">
+        <span class="logo">CLUBICLES</span>
+        <div class="hdr-right">
+          <div class="theme-btn" id="themeToggle7"><i class="fa-solid fa-circle-half-stroke"></i></div>
+          <span style="font-size:0.75rem;background:var(--surface2);padding:5px 10px;border-radius:20px;border:1px solid var(--border);font-weight:600;">OWNER</span>
+        </div>
+      </div>
+
+      <!-- Expand Dashboard -->
+      <div class="expand-dash-btn" id="ownerExpandBtn">
+        <span><i class="fa-solid fa-chart-line" style="margin-right:8px;"></i>Revenue & Analytics</span>
+        <i class="fa-solid fa-chevron-down" id="ownerExpandIcon"></i>
+      </div>
+      <div id="ownerDashPanel" class="hidden">
+        <div class="metric-row">
+          <div class="metric-box"><div class="mv" id="ownerOccVal">68%</div><div class="ml">Occupancy</div></div>
+          <div class="metric-box"><div class="mv">15</div><div class="ml">Seats</div></div>
+          <div class="metric-box"><div class="mv" id="ownerFreeVal">5</div><div class="ml">Free</div></div>
+        </div>
+        <div class="dash-panel">
+          <div class="dash-panel-hdr"><i class="fa-solid fa-chart-bar"></i> Weekly Occupancy</div>
+          <div class="dash-panel-body"><div class="chart-wrap"><canvas id="ownerOccChart"></canvas></div></div>
+        </div>
+        <div class="card">
+          <div class="label" style="margin-bottom:12px;">revenue breakdown</div>
+          <div class="rev-row"><span>This Week</span><span class="rev-val" style="color:#35C400;">₹18,450</span></div>
+          <div class="rev-row"><span>This Month</span><span class="rev-val" style="color:#35C400;">₹67,200</span></div>
+          <div class="rev-row"><span>CLUBICLES Share (10%)</span><span class="rev-val" style="color:var(--text2);">₹7,466</span></div>
+          <div class="rev-row"><span>Next Settlement</span><span class="rev-val">March 1</span></div>
+        </div>
+      </div>
+
+      <!-- Onboard -->
+      <div class="card">
+        <h3 style="margin-bottom:14px;">Onboard a Space</h3>
+        <input type="text" placeholder="Space name (e.g. koramangala.06)" id="ownerSpaceName">
+        <select id="ownerModelSelect">
+          <option value="ten">🌱 10% Commission — you keep 90%</option>
+          <option value="seventy">⚡ 70% Commission — CLUBICLES ops</option>
+          <option value="lease">🏢 100% Lease — fixed guaranteed rent</option>
+          <option value="basic">💰 Basic — ₹10,001 + ₹101/day</option>
+        </select>
+        <div id="ownerModelDesc" style="font-size:0.82rem;color:var(--text2);background:var(--surface2);border-radius:12px;padding:12px;margin-bottom:12px;line-height:1.5;"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <input type="time" value="09:00" style="margin:0;">
+          <input type="time" value="21:00" style="margin:0;">
+        </div>
+        <button class="btn btn-black" id="submitOwnerSpace" style="margin-top:12px;">
+          <i class="fa-solid fa-floppy-disk"></i> Submit Onboarding
+        </button>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         VIEW 8: ALPHA LOGIN
+    ══════════════════════════════════════ -->
+    <div id="v-alphalogin" class="hidden section-enter">
+      <div class="hdr">
+        <div class="back-btn" id="backFromAlphaLoginBtn"><i class="fa-solid fa-arrow-left"></i></div>
+        <span class="logo">CLUBICLES</span>
+        <div class="theme-btn" id="themeToggle8"><i class="fa-solid fa-circle-half-stroke"></i></div>
+      </div>
+      <div class="alpha-hero">
+        <div style="font-size:0.75rem;font-weight:700;opacity:0.7;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Alpha Partner Programme</div>
+        <div style="font-size:1.6rem;font-weight:900;">Own the Network.</div>
+        <div style="font-size:1.6rem;font-weight:900;">Earn Monthly.</div>
+        <p style="font-size:0.85rem;opacity:0.7;margin-top:10px;">Invest ₹1,00,001 · Co-own a CLUBICLES space · Monthly yields</p>
+      </div>
+      <div class="card">
+        <div class="label">PAN Card Number</div>
+        <input type="text" id="alphaPanInput" placeholder="e.g. ABCDE1234F" maxlength="10" style="text-transform:uppercase;font-family:'Space Mono';letter-spacing:2px;">
+        <div id="alphaPanState" class="hidden"></div>
+        <button class="btn btn-black" id="alphaPanBtn" style="margin-top:8px;">
+          <i class="fa-solid fa-id-card"></i> Verify PAN
+        </button>
+        <div id="alphaDigilocker" class="hidden" style="margin-top:12px;text-align:center;">
+          <div class="digilocker-badge"><i class="fa-solid fa-shield-halved"></i> DigiLocker Verified</div>
+        </div>
+      </div>
+      <input type="text" id="alphaNameInput" placeholder="Your Name" value="Priya" class="hidden">
+      <button class="btn btn-vibe hidden" id="alphaEnterBtn">Enter Alpha Dashboard <i class="fa-solid fa-gem"></i></button>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         VIEW 9: ALPHA DASHBOARD
+    ══════════════════════════════════════ -->
+    <div id="v-alpha" class="hidden section-enter">
+      <div class="hdr">
+        <span class="logo">CLUBICLES</span>
+        <div class="hdr-right">
+          <div class="theme-btn" id="themeToggle9"><i class="fa-solid fa-circle-half-stroke"></i></div>
+          <span style="font-size:0.72rem;background:linear-gradient(135deg,#7B00E0,#3B4FD8);color:#fff;padding:5px 10px;border-radius:20px;font-weight:700;">◆ ALPHA</span>
+        </div>
+      </div>
+
+      <!-- Profile -->
+      <div class="profile-card" id="alphaProfileCard">
+        <div class="profile-avatar" id="alphaAvatar">P</div>
+        <div class="profile-name" id="alphaName">Priya</div>
+        <p class="sub" style="font-size:0.78rem;">Alpha Partner · <span id="alphaMemberId" style="font-family:'Space Mono';">AL-0000</span></p>
+        <div class="profile-vibe" style="background:linear-gradient(135deg,#7B00E0,#3B4FD8);">
+          <i class="fa-solid fa-gem"></i> Alpha Network
+        </div>
+        <div class="profile-meta">
+          <div class="pm-item"><div class="pm-val">₹1L</div><div class="pm-label">Invested</div></div>
+          <div class="pm-item"><div class="pm-val" id="alphaReturnVal">₹5,800</div><div class="pm-label">Mo. Return</div></div>
+          <div class="pm-item"><div class="pm-val" id="alphaOwnPct">0.84%</div><div class="pm-label">Ownership</div></div>
+        </div>
+      </div>
+
+      <!-- Expand -->
+      <div class="expand-dash-btn" id="alphaExpandBtn">
+        <span><i class="fa-solid fa-chart-pie" style="margin-right:8px;"></i>Portfolio Analytics</span>
+        <i class="fa-solid fa-chevron-down" id="alphaExpandIcon"></i>
+      </div>
+      <div id="alphaDashPanel" class="hidden">
+        <div class="dash-panel">
+          <div class="dash-panel-hdr"><i class="fa-solid fa-chart-line"></i> Space Occupancy · <span id="alphaChartTitle" style="color:#35C400;font-weight:700;">—</span></div>
+          <div class="dash-panel-body"><div class="chart-wrap"><canvas id="alphaOccChart"></canvas></div></div>
+        </div>
+        <div class="card">
+          <div class="label" style="margin-bottom:12px;">return projection</div>
+          <div class="rev-row"><span>Investment</span><span class="rev-val">₹1,00,001</span></div>
+          <div class="rev-row"><span>Space</span><span class="rev-val" id="alphaSpaceNameRow">—</span></div>
+          <div class="rev-row"><span>Est. Monthly Return</span><span class="rev-val" style="color:#35C400;" id="alphaMonthRow">—</span></div>
+          <div class="rev-row"><span>Est. Annual Return</span><span class="rev-val" style="color:#35C400;" id="alphaAnnualRow">—</span></div>
+          <div class="rev-row"><span>Lock-in Period</span><span class="rev-val">36 months</span></div>
+        </div>
+        <div class="dash-panel">
+          <div class="dash-panel-hdr"><i class="fa-solid fa-bolt"></i> Network Activity</div>
+          <div class="dash-panel-body">
+            <div class="net-space-row"><div class="nsr-dot" style="background:#35C400;"></div><div class="nsr-name">+3 new Alpha Partners this week</div></div>
+            <div class="net-space-row"><div class="nsr-dot" style="background:#7B00E0;"></div><div class="nsr-name">Monthly payout processed — 5th</div></div>
+            <div class="net-space-row"><div class="nsr-dot" style="background:#0090D8;"></div><div class="nsr-name">JP Nagar space launching March</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Space selection for investment -->
+      <div class="card" id="alphaSpacePickCard">
+        <div class="label" style="margin-bottom:12px;">invest in a space</div>
+        <div id="alphaSpaceList"></div>
+        <button class="btn btn-vibe hidden" id="confirmInvestBtn" style="margin-top:12px;">
+          <i class="fa-solid fa-gem"></i> Confirm Investment · ₹1,00,001
+        </button>
+      </div>
+    </div>
+
+  </div><!-- end scroll -->
+
+  <!-- ████████████████████████████████████████
+       BOTTOM NAV
+  ████████████████████████████████████████ -->
+  <div class="bnav hidden" id="bottomNav">
+    <div class="nav-item active" data-view="user" id="navExplore">
+      <i class="fa-solid fa-compass"></i>
+      <span>Explore</span>
+      <div class="nav-dot"></div>
+    </div>
+    <div class="nav-item" data-view="owner-upgrade" id="navHost">
+      <i class="fa-solid fa-shop"></i>
+      <span>Host</span>
+      <div class="nav-upgrade">UPGRADE</div>
+    </div>
+    <div class="nav-item" data-view="alpha-upgrade" id="navAlpha">
+      <i class="fa-solid fa-gem"></i>
+      <span>Alpha</span>
+      <div class="nav-upgrade">UPGRADE</div>
+    </div>
+  </div>
+
+  <!-- ████████████████████████████████████████
+       BOOKING PASS OVERLAY
+  ████████████████████████████████████████ -->
+  <div id="passOverlay" class="pass-overlay hidden">
+    <div class="confetti-wrap" id="confettiWrap"></div>
+    <div style="text-align:center;margin-bottom:20px;">
+      <div style="font-size:2rem;font-weight:900;color:var(--text);">You're in! 🎉</div>
+      <p class="sub" style="margin-top:6px;">Your CLUBICLES pass is ready</p>
+    </div>
+    <div class="pass-card" id="passCard">
+      <div class="pass-title">CLUBICLES PASS</div>
+      <div class="pass-space" id="passSpaceName">Indiranagar.05</div>
+      <div class="pass-row">
+        <div class="pass-col"><div class="pt">Name</div><div class="pv" id="passName">Alex</div></div>
+        <div class="pass-col"><div class="pt">Slot</div><div class="pv" id="passSlot">10:00–13:00</div></div>
+        <div class="pass-col"><div class="pt">Pass ID</div><div class="pv" id="passId">CLB-0000</div></div>
+      </div>
+      <div class="pass-qr"><img src="https://api.qrserver.com/v1/create-qr-code/?size=80x80&data=CLUBICLES_PASS&color=000000&bgcolor=ffffff" alt="QR"></div>
+    </div>
+    <button class="btn btn-black" id="passEnterBtn" style="margin-top:20px;max-width:320px;">
+      <i class="fa-solid fa-arrow-right"></i> Enter the Space
+    </button>
+  </div>
+
+  <!-- ████████████████████████████████████████
+       CONNECT MODAL
+  ████████████████████████████████████████ -->
+  <div id="connectModal" class="modal-overlay hidden">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px;">
+        <div id="connectDot" style="width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:800;color:#fff;font-family:'Space Mono';"></div>
+        <div>
+          <div style="font-weight:800;font-size:1.1rem;" id="connectName">Rahul</div>
+          <div style="font-size:0.8rem;color:var(--text2);" id="connectVibe">Creator · Open to network</div>
+        </div>
+      </div>
+      <p style="font-size:0.88rem;color:var(--text2);margin-bottom:18px;">Send a ping to connect. They'll get a notification in the local chat.</p>
+      <button class="btn btn-black" id="sendPingBtn"><i class="fa-solid fa-paper-plane"></i> Send Ping</button>
+      <button class="btn btn-outline" id="closeModalBtn" style="margin-top:8px;">Cancel</button>
+    </div>
+  </div>
+
+</div><!-- end phone -->
+
+<script>
+(function(){
+'use strict';
+
+/* ══════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════ */
+let state = {
+  theme: 'light',
+  mood: 'Creator',
+  moodColor: '#35C400',
+  userName: 'Alex',
+  selectedSlot: null,
+  selectedSpace: null,
+  bookings: [],
+  vibeScore: 0,
+  ownerPanVerified: false,
+  alphaPanVerified: false,
+  alphaSpace: null,
+  currentView: 'v-qr',
+  prevView: null,
+  yesVotes: 12, noVotes: 3, hasVoted: false,
+  chartInits: {}
+};
+
+/* ══════════════════════════════════════════════
+   DATA
+══════════════════════════════════════════════ */
+const SPACES = [
+  { id:1, name:'Indiranagar.05', loc:'Bangalore, East', occ:72, type:'Creative', emoji:'☕', color:'#35C400',
+    amenities:['High-Speed WiFi','Cold Brew','Standing Desks','Meeting Room','Lockers'],
+    investment:5000000, people:14 },
+  { id:2, name:'Whitefield.04', loc:'Bangalore, East', occ:84, type:'Tech', emoji:'💻', color:'#3B4FD8',
+    amenities:['Fibre 1Gbps','Ergonomic Chairs','Phone Booths','Cafeteria'],
+    investment:4200000, people:22 },
+  { id:3, name:'Koramangala.12', loc:'Bangalore, South', occ:45, type:'Business', emoji:'🏢', color:'#7B00E0',
+    amenities:['Conference Rooms','Projector','AC','Parking','Tea/Coffee'],
+    investment:3500000, people:8 },
+  { id:4, name:'Bandra.M01', loc:'Mumbai, West', occ:68, type:'Creative', emoji:'🎨', color:'#E06000',
+    amenities:['Natural Light','Podcast Studio','Art Supplies','Rooftop'],
+    investment:6000000, people:17 },
+  { id:5, name:'Hauz Khas.D01', loc:'Delhi, South', occ:30, type:'Mixed', emoji:'🌿', color:'#D4B800',
+    amenities:['Garden Seating','Library','Meditation Room','Cafeteria'],
+    investment:4800000, people:6 }
+];
+
+const VIBES = {
+  Visionary:  { color:'#7B00E0', score:92, desc:'Rare strategic thinker. Best at quiet spaces with high ceilings and solo zones.', slots:['08:00–11:00','14:00–17:00'] },
+  Creator:    { color:'#35C400', score:87, desc:'High creative output. Thrives with ambient music, natural light, and fellow makers.', slots:['10:00–13:00','15:00–18:00'] },
+  Builder:    { color:'#0090D8', score:81, desc:'Hands-on problem solver. Loves collaborative tables and whiteboard walls.', slots:['09:00–12:00','13:00–16:00'] },
+  Innovator:  { color:'#3B4FD8', score:88, desc:'Connects dots others miss. Best in diverse, stimulating environments.', slots:['10:00–13:00','16:00–19:00'] },
+  Yogi:       { color:'#D4B800', score:76, desc:'Mindful and intentional. Prefers calm, plant-filled spaces with wellness zones.', slots:['07:00–10:00','12:00–15:00'] },
+  Organizer:  { color:'#E06000', score:83, desc:'Systems and structure. Thrives with meeting rooms, whiteboards, and structure.', slots:['09:00–12:00','14:00–17:00'] },
+  Researcher: { color:'#D40018', score:78, desc:'Deep diver. Needs silence, power outlets, and fast internet above all else.', slots:['08:00–11:00','13:00–16:00'] },
+  Mentor:     { color:'#6B6860', score:85, desc:'Connector and guide. Best in social, open spaces with networking opportunities.', slots:['11:00–14:00','16:00–19:00'] },
+  Wellness:   { color:'#B0A898', score:72, desc:'Balanced and grounded. Loves ergonomic setups, natural light, and quiet.', slots:['09:00–12:00','15:00–18:00'] },
+  Founder:    { color:'#1A1A1A', score:94, desc:'Zero to one mindset. Needs autonomy, fast WiFi, and proximity to like-minds.', slots:['07:00–10:00','20:00–23:00'] }
+};
+
+const ROOM_PEOPLE = [
+  { name:'Rahul', vibe:'Creator', color:'#35C400', networking:true },
+  { name:'Priya', vibe:'Founder', color:'#1A1A1A', networking:true },
+  { name:'Arun', vibe:'Builder', color:'#0090D8', networking:false },
+  { name:'Meera', vibe:'Yogi', color:'#D4B800', networking:false },
+  { name:'Dev', vibe:'Innovator', color:'#3B4FD8', networking:true },
+  { name:'Sia', vibe:'Visionary', color:'#7B00E0', networking:false },
+  { name:'Kiran', vibe:'Mentor', color:'#6B6860', networking:true },
+  { name:'Tara', vibe:'Researcher', color:'#D40018', networking:false },
+  { name:'Anuj', vibe:'Organizer', color:'#E06000', networking:true },
+  { name:'Naina', vibe:'Creator', color:'#35C400', networking:false },
+];
+
+/* ══════════════════════════════════════════════
+   THEME
+══════════════════════════════════════════════ */
+function toggleTheme(){
+  state.theme = state.theme === 'light' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', state.theme);
+}
+document.querySelectorAll('.theme-btn').forEach(btn => btn.addEventListener('click', toggleTheme));
+
+/* ══════════════════════════════════════════════
+   VIEW NAVIGATION
+══════════════════════════════════════════════ */
+function showView(id, withNav=false){
+  document.querySelectorAll('[id^="v-"]').forEach(v => v.classList.add('hidden'));
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.classList.remove('hidden');
+  void el.offsetWidth;
+  el.classList.add('section-enter');
+  state.currentView = id;
+  document.getElementById('scrollArea').scrollTop = 0;
+  document.getElementById('bottomNav').classList.toggle('hidden', !withNav);
+}
+
+/* ══════════════════════════════════════════════
+   VIBE SELECTION
+══════════════════════════════════════════════ */
+document.querySelectorAll('.vibe').forEach(el => {
+  el.addEventListener('click', () => {
+    document.querySelectorAll('.vibe').forEach(v => v.classList.remove('selected'));
+    el.classList.add('selected');
+    state.mood = el.dataset.mood;
+    state.moodColor = el.dataset.color;
+  });
+});
+
+/* ══════════════════════════════════════════════
+   VIBE CHECK → SCORE + SLOTS
+══════════════════════════════════════════════ */
+document.getElementById('continueVibeBtn').addEventListener('click', () => {
+  const v = VIBES[state.mood] || VIBES.Creator;
+  state.vibeScore = v.score;
+
+  // Score ring
+  const ring = document.getElementById('vibeScoreRing');
+  ring.style.borderColor = state.moodColor;
+  ring.style.color = state.moodColor;
+  document.getElementById('vibeScoreNum').textContent = v.score;
+  document.getElementById('vibeScoreMood').textContent = state.mood.toUpperCase();
+  document.getElementById('vibeScoreDesc').textContent = v.desc;
+
+  // Time slots
+  const slotData = [
+    { time:'08:00–11:00', occ:'Low · 28%', rec: v.slots.includes('08:00–11:00') },
+    { time:'10:00–13:00', occ:'Med · 54%', rec: v.slots.includes('10:00–13:00') },
+    { time:'12:00–15:00', occ:'High · 78%', rec: v.slots.includes('12:00–15:00') },
+    { time:'14:00–17:00', occ:'Med · 61%', rec: v.slots.includes('14:00–17:00') },
+    { time:'16:00–19:00', occ:'Low · 35%', rec: v.slots.includes('16:00–19:00') },
+    { time:'20:00–23:00', occ:'Low · 18%', rec: v.slots.includes('20:00–23:00') }
+  ];
+  const grid = document.getElementById('timeSlotsGrid');
+  grid.innerHTML = slotData.map((s,i) => `
+    <div class="slot${s.rec?' rec':''}" data-slot="${s.time}" onclick="pickSlot(this,'${s.time}')">
+      <span class="slot-time">${s.time}</span>
+      <span class="slot-occ">${s.occ}</span>
+      ${s.rec ? `<span class="slot-tag" style="color:${state.moodColor};">✦ For you</span>` : ''}
+    </div>
+  `).join('');
+
+  // Matched spaces
+  const matchedEl = document.getElementById('matchedSpaces');
+  const sorted = [...SPACES].sort((a,b) => Math.abs(a.occ-60) - Math.abs(b.occ-60)).slice(0,3);
+  matchedEl.innerHTML = sorted.map(s => `
+    <div onclick="goToSpaceDetail(${s.id})" style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);cursor:pointer;">
+      <div style="width:44px;height:44px;border-radius:12px;background:${s.color}18;border:1.5px solid ${s.color}40;display:flex;align-items:center;justify-content:center;font-size:1.3rem;">${s.emoji}</div>
+      <div style="flex:1;">
+        <div style="font-weight:700;font-size:0.92rem;">${s.name}</div>
+        <div style="font-size:0.75rem;color:var(--text2);">${s.loc}</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:0.85rem;font-weight:700;font-family:'Space Mono';">${s.occ}%</div>
+        <div style="font-size:0.65rem;color:var(--text3);">occ</div>
+      </div>
+    </div>
+  `).join('') + `<div style="padding-top:4px;"></div>`;
+
+  showView('v-score');
+});
+
+window.pickSlot = function(el, slot){
+  document.querySelectorAll('.slot').forEach(s => s.classList.remove('selected-slot'));
+  el.classList.add('selected-slot');
+  state.selectedSlot = slot;
+};
+
+/* ══════════════════════════════════════════════
+   SPACE DETAIL
+══════════════════════════════════════════════ */
+window.goToSpaceDetail = function(spaceId){
+  const space = SPACES.find(s => s.id === spaceId);
+  if(!space) return;
+  state.selectedSpace = space;
+
+  document.getElementById('detailSpaceTitle').textContent = space.name;
+  document.getElementById('detailHeroName').textContent = space.name;
+  const hero = document.getElementById('detailHero');
+  hero.style.background = `linear-gradient(135deg, ${space.color}30, ${space.color}15)`;
+  hero.childNodes[0].textContent = space.emoji;
+  document.getElementById('detailLoc').textContent = space.loc;
+  document.getElementById('detailOccPill').innerHTML = `<i class="fa-solid fa-circle" style="color:${space.occ>70?'#D40018':space.occ>40?'#E06000':'#35C400'};font-size:0.55rem;"></i> ${space.occ}% occupied`;
+  document.getElementById('detailTypePill').textContent = space.type;
+  document.getElementById('detailHereCount').textContent = `${space.people} people`;
+
+  // Amenities
+  document.getElementById('detailAmenities').innerHTML = space.amenities.map(a =>
+    `<span class="badge"><i class="fa-solid fa-check" style="color:#35C400;font-size:0.6rem;"></i> ${a}</span>`
+  ).join('');
+
+  // Room grid
+  buildRoomGrid(space);
+
+  state.prevView = state.currentView;
+  showView('v-spacedetail');
+};
+
+function buildRoomGrid(space){
+  const grid = document.getElementById('roomGrid');
+  const totalSlots = 20;
+  let html = '';
+  for(let i=0;i<totalSlots;i++){
+    if(i < ROOM_PEOPLE.length && Math.random() > 0.3){
+      const p = ROOM_PEOPLE[i % ROOM_PEOPLE.length];
+      const txtColor = p.color==='#1A1A1A'||p.color==='#7B00E0'||p.color==='#3B4FD8'||p.color==='#D40018' ? '#fff' : '#000';
+      html += `
+        <div class="persona-dot${p.networking?' networking':''}" 
+             style="background:${p.color};"
+             ${p.networking ? `onclick="openConnect('${p.name}','${p.vibe}','${p.color}')"` : ''}>
+          <span class="dot-initial" style="color:${txtColor};">${p.name[0]}</span>
+          <span class="dot-name" style="color:${txtColor};">${p.vibe}</span>
+          ${p.networking ? '<div class="connect-overlay">PING</div>' : ''}
+        </div>`;
+    } else {
+      html += `<div class="persona-dot available"><span style="font-size:0.6rem;">free</span></div>`;
+    }
+  }
+  grid.innerHTML = html;
+}
+
+document.getElementById('backFromDetailBtn').addEventListener('click', () => showView(state.prevView || 'v-score'));
+document.getElementById('bookThisSpaceBtn').addEventListener('click', () => {
+  if(!state.userName){ showView('v-login'); return; }
+  showBookingPass();
+});
+
+/* ══════════════════════════════════════════════
+   CONNECT MODAL
+══════════════════════════════════════════════ */
+window.openConnect = function(name, vibe, color){
+  const txtColor = ['#1A1A1A','#7B00E0','#3B4FD8','#D40018'].includes(color) ? '#fff' : '#000';
+  document.getElementById('connectDot').style.background = color;
+  document.getElementById('connectDot').style.color = txtColor;
+  document.getElementById('connectDot').textContent = name[0];
+  document.getElementById('connectName').textContent = name;
+  document.getElementById('connectVibe').textContent = `${vibe} · Open to network`;
+  document.getElementById('connectModal').classList.remove('hidden');
+};
+document.getElementById('closeModalBtn').addEventListener('click', () => {
+  document.getElementById('connectModal').classList.add('hidden');
+});
+document.getElementById('sendPingBtn').addEventListener('click', () => {
+  const name = document.getElementById('connectName').textContent;
+  document.getElementById('connectModal').classList.add('hidden');
+  // Add ping message to chat
+  const chat = document.getElementById('chatContainer');
+  chat.innerHTML += `
+    <div class="msg" style="text-align:center;margin:8px 0;">
+      <div class="msg-bubble" style="background:var(--surface2);font-size:0.78rem;border-radius:30px;padding:6px 14px;color:var(--text2);">
+        <i class="fa-solid fa-paper-plane" style="color:#7B00E0;"></i> Ping sent to ${name} · waiting for reply
+      </div>
+    </div>`;
+  chat.scrollTop = chat.scrollHeight;
+});
+
+/* ══════════════════════════════════════════════
+   LOGIN FLOW
+══════════════════════════════════════════════ */
+document.getElementById('goToLoginBtn').addEventListener('click', () => showView('v-login'));
+document.getElementById('backToVibeBtn').addEventListener('click', () => showView('v-qr'));
+document.getElementById('backToScoreBtn').addEventListener('click', () => showView('v-score'));
+
+document.getElementById('joinSpaceBtn').addEventListener('click', () => {
+  state.userName = document.getElementById('nameInput').value.trim() || 'Alex';
+  if(!state.selectedSlot) state.selectedSlot = VIBES[state.mood]?.slots[0] || '10:00–13:00';
+  if(!state.selectedSpace) state.selectedSpace = SPACES[0];
+  showBookingPass();
+});
+
+document.getElementById('goOwnerLoginBtn').addEventListener('click', () => showView('v-ownerlogin'));
+document.getElementById('goAlphaLoginBtn').addEventListener('click', () => showView('v-alphalogin'));
+document.getElementById('backFromOwnerLoginBtn').addEventListener('click', () => showView('v-login'));
+document.getElementById('backFromAlphaLoginBtn').addEventListener('click', () => showView('v-login'));
+
+/* ══════════════════════════════════════════════
+   BOOKING PASS ANIMATION
+══════════════════════════════════════════════ */
+function showBookingPass(){
+  const space = state.selectedSpace || SPACES[0];
+  const slot = state.selectedSlot || '10:00–13:00';
+  const passId = 'CLB-' + Math.floor(1000+Math.random()*9000);
+
+  document.getElementById('passSpaceName').textContent = space.name;
+  document.getElementById('passName').textContent = state.userName;
+  document.getElementById('passSlot').textContent = slot;
+  document.getElementById('passId').textContent = passId;
+
+  // Color the pass by vibe
+  document.getElementById('passCard').style.background = state.moodColor;
+
+  // Confetti
+  const wrap = document.getElementById('confettiWrap');
+  wrap.innerHTML = '';
+  const colors = ['#7B00E0','#35C400','#0090D8','#D4B800','#E06000','#D40018'];
+  for(let i=0;i<28;i++){
+    const c = document.createElement('div');
+    c.className = 'conf';
+    c.style.cssText = `
+      left:${Math.random()*100}%;
+      background:${colors[i%colors.length]};
+      width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;
+      border-radius:${Math.random()>0.5?'50%':'3px'};
+      animation-delay:${Math.random()*0.8}s;
+      animation-duration:${1+Math.random()*0.8}s;
+    `;
+    wrap.appendChild(c);
+  }
+
+  document.getElementById('passOverlay').classList.remove('hidden');
+
+  // Track booking
+  state.bookings.push({ space: space.name, slot, passId, vibe: state.mood, color: state.moodColor, date: new Date().toLocaleDateString('en-IN') });
+}
+
+document.getElementById('passEnterBtn').addEventListener('click', () => {
+  document.getElementById('passOverlay').classList.add('hidden');
+  setupUserDash();
+  showView('v-user', true);
+});
+
+/* ══════════════════════════════════════════════
+   USER DASHBOARD SETUP
+══════════════════════════════════════════════ */
+function setupUserDash(){
+  // Profile card
+  const v = VIBES[state.mood] || VIBES.Creator;
+  document.getElementById('profileName').textContent = state.userName;
+  document.getElementById('profileSub').textContent = 'Member since ' + new Date().toLocaleDateString('en-IN', {month:'short',year:'numeric'});
+  document.getElementById('profileVibeName').textContent = state.mood;
+  const pb = document.getElementById('profileVibeBadge');
+  pb.style.background = state.moodColor;
+  pb.style.color = ['#D4B800','#B0A898'].includes(state.moodColor) ? '#000' : '#fff';
+  document.getElementById('pmBookings').textContent = state.bookings.length;
+
+  // Profile card border + avatar
+  const pc = document.getElementById('profileCard');
+  pc.style.borderColor = state.moodColor;
+  pc.style.background = `${state.moodColor}08`;
+  const av = document.getElementById('profileAvatar');
+  av.style.background = state.moodColor;
+  av.style.color = ['#D4B800','#B0A898'].includes(state.moodColor) ? '#000' : '#fff';
+  av.textContent = state.userName[0].toUpperCase();
+
+  // Avatar image
+  document.getElementById('userAvatarImg').src = `https://ui-avatars.com/api/?name=${encodeURIComponent(state.userName)}&background=${state.moodColor.replace('#','')}&color=fff&size=68`;
+
+  // Welcome chat message
+  const chat = document.getElementById('chatContainer');
+  chat.innerHTML += `
+    <div style="text-align:center;margin:8px 0;">
+      <span style="background:${state.moodColor}15;color:${state.moodColor};padding:5px 14px;border-radius:30px;font-size:0.75rem;font-weight:700;">
+        ${state.userName} joined · ${state.mood} vibe
+      </span>
+    </div>`;
+
+  buildBookingHistory();
+  buildNetworkSpacesList();
+}
+
+/* ══════════════════════════════════════════════
+   BOOKING HISTORY
+══════════════════════════════════════════════ */
+function buildBookingHistory(){
+  const el = document.getElementById('bookingHistory');
+  if(!state.bookings.length){
+    el.innerHTML = '<p style="font-size:0.85rem;color:var(--text3);text-align:center;padding:10px;">No bookings yet</p>';
+    return;
+  }
+  el.innerHTML = state.bookings.map(b => `
+    <div class="booking-row">
+      <div class="br-dot" style="background:${b.color};"></div>
+      <div style="flex:1;">
+        <div style="font-size:0.88rem;font-weight:700;">${b.space}</div>
+        <div style="font-size:0.73rem;color:var(--text2);">${b.slot} · ${b.date}</div>
+      </div>
+      <span style="font-size:0.7rem;font-family:'Space Mono';">${b.passId}</span>
+    </div>
+  `).join('');
+}
+
+/* ══════════════════════════════════════════════
+   NETWORK SPACES LIST
+══════════════════════════════════════════════ */
+function buildNetworkSpacesList(){
+  const el = document.getElementById('networkSpacesList');
+  el.innerHTML = SPACES.map(s => `
+    <div class="net-space-row" onclick="goToSpaceDetail(${s.id})">
+      <div class="nsr-dot" style="background:${s.occ>70?'#D40018':s.occ>40?'#E06000':'#35C400'};border-radius:3px;"></div>
+      <div style="font-size:0.85rem;">${s.emoji}</div>
+      <div class="nsr-name">${s.name}</div>
+      <div class="nsr-occ">${s.occ}%</div>
+    </div>
+  `).join('');
+}
+
+/* ══════════════════════════════════════════════
+   EXPAND DASHBOARDS
+══════════════════════════════════════════════ */
+function makeExpandToggle(btnId, panelId, iconId, onOpen){
+  const btn = document.getElementById(btnId);
+  const panel = document.getElementById(panelId);
+  const icon = document.getElementById(iconId);
+  if(!btn) return;
+  let open = false;
+  btn.addEventListener('click', () => {
+    open = !open;
+    panel.classList.toggle('hidden', !open);
+    icon.style.transform = open ? 'rotate(180deg)' : '';
+    if(open && onOpen) onOpen();
+  });
+}
+
+makeExpandToggle('expandDashBtn','userDashPanel','expandDashIcon', () => {
+  initUserChart();
+});
+makeExpandToggle('ownerExpandBtn','ownerDashPanel','ownerExpandIcon', () => {
+  initOwnerChart();
+});
+makeExpandToggle('alphaExpandBtn','alphaDashPanel','alphaExpandIcon', () => {
+  initAlphaChart();
+});
+
+/* ══════════════════════════════════════════════
+   CHARTS
+══════════════════════════════════════════════ */
+const CHART_DEFAULTS = {
+  responsive:true, maintainAspectRatio:false,
+  plugins:{ legend:{ labels:{ color:'var(--text)', font:{ family:'Outfit', size:11 } } } },
+  scales:{
+    x:{ ticks:{ color:'var(--text2)', font:{ family:'Outfit', size:10 } }, grid:{ color:'var(--border)' } },
+    y:{ ticks:{ color:'var(--text2)', font:{ family:'Outfit', size:10 } }, grid:{ color:'var(--border)' } }
+  }
+};
+
+function initUserChart(){
+  if(state.chartInits.user) return;
+  state.chartInits.user = true;
+  const ctx = document.getElementById('userOccChart');
+  if(!ctx) return;
+  new Chart(ctx, {
+    type:'bar',
+    data:{
+      labels: SPACES.map(s => s.name.split('.')[0]),
+      datasets:[{
+        label:'Occupancy %',
+        data: SPACES.map(s => s.occ),
+        backgroundColor: SPACES.map(s => s.color+'60'),
+        borderColor: SPACES.map(s => s.color),
+        borderWidth:2, borderRadius:6
+      }]
+    },
+    options:{ ...CHART_DEFAULTS, scales:{ ...CHART_DEFAULTS.scales, y:{ ...CHART_DEFAULTS.scales.y, max:100 } } }
+  });
+}
+
+function initOwnerChart(){
+  if(state.chartInits.owner) return;
+  state.chartInits.owner = true;
+  const ctx = document.getElementById('ownerOccChart');
+  if(!ctx) return;
+  new Chart(ctx, {
+    type:'line',
+    data:{
+      labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+      datasets:[{
+        label:'Occupancy %',
+        data:[55,62,70,68,72,48,30],
+        borderColor:'#35C400', backgroundColor:'#35C40015',
+        borderWidth:2, tension:0.4, fill:true, pointRadius:4, pointBackgroundColor:'#35C400'
+      }]
+    },
+    options:{ ...CHART_DEFAULTS, scales:{ ...CHART_DEFAULTS.scales, y:{ ...CHART_DEFAULTS.scales.y, max:100 } } }
+  });
+}
+
+function initAlphaChart(){
+  if(state.chartInits.alpha) return;
+  if(!state.alphaSpace) return;
+  state.chartInits.alpha = true;
+  const ctx = document.getElementById('alphaOccChart');
+  if(!ctx) return;
+  const sp = state.alphaSpace;
+  const base = sp.occ - 15;
+  new Chart(ctx, {
+    type:'line',
+    data:{
+      labels:['Jan','Feb','Mar','Apr','May','Jun','Jul'],
+      datasets:[
+        { label:'Occupancy %',
+          data:[base, base+5, base+8, base+6, base+10, base+7, sp.occ],
+          borderColor:'#35C400', backgroundColor:'#35C40010',
+          borderWidth:2, tension:0.4, fill:true, pointRadius:3, yAxisID:'y' },
+        { label:'Monthly Return ₹',
+          data:[4200,4600,5000,4800,5400,5600, Math.round(100001*(5+(sp.occ/100)*3)/100)],
+          borderColor:'#7B00E0', backgroundColor:'#7B00E010',
+          borderWidth:2, tension:0.4, fill:true, pointRadius:3, yAxisID:'y1' }
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      interaction:{ mode:'index', intersect:false },
+      plugins:{ legend:{ labels:{ color:'var(--text)', font:{ family:'Outfit', size:11 } } } },
+      scales:{
+        y:{ max:100, ticks:{ color:'#35C400', font:{ family:'Outfit', size:10 } }, grid:{ color:'var(--border)' }, position:'left' },
+        y1:{ ticks:{ color:'#7B00E0', font:{ family:'Outfit', size:10 } }, grid:{ drawOnChartArea:false }, position:'right' },
+        x:{ ticks:{ color:'var(--text2)', font:{ family:'Outfit', size:10 } }, grid:{ color:'var(--border)' } }
+      }
+    }
+  });
+}
+
+/* ══════════════════════════════════════════════
+   VOTE
+══════════════════════════════════════════════ */
+document.getElementById('voteYes').addEventListener('click', function(){
+  if(state.hasVoted) return;
+  state.yesVotes++; state.hasVoted = true;
+  document.getElementById('yesCount').textContent = state.yesVotes;
+  this.style.borderColor = '#35C400'; this.style.color = '#35C400';
+});
+document.getElementById('voteNo').addEventListener('click', function(){
+  if(state.hasVoted) return;
+  state.noVotes++; state.hasVoted = true;
+  document.getElementById('noCount').textContent = state.noVotes;
+  this.style.borderColor = '#D40018'; this.style.color = '#D40018';
+});
+
+/* ══════════════════════════════════════════════
+   CHAT
+══════════════════════════════════════════════ */
+function sendChat(){
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if(!text) return;
+  const chat = document.getElementById('chatContainer');
+  chat.innerHTML += `
+    <div class="msg self">
+      <div class="msg-bubble">${text}</div>
+    </div>`;
+  input.value = '';
+  chat.scrollTop = chat.scrollHeight;
+  const replies = ['Totally agree! 🙌','Nice one!','Great to see you here.','Who wants chai? ☕','💯','Let\'s connect after!'];
+  setTimeout(() => {
+    chat.innerHTML += `
+      <div class="msg">
+        <div class="msg-name" style="color:#3B4FD8;">Community</div>
+        <div class="msg-bubble">${replies[Math.floor(Math.random()*replies.length)]}</div>
+      </div>`;
+    chat.scrollTop = chat.scrollHeight;
+  }, 700 + Math.random()*1000);
+}
+document.getElementById('sendChatBtn').addEventListener('click', sendChat);
+document.getElementById('chatInput').addEventListener('keypress', e => { if(e.key==='Enter') sendChat(); });
+
+/* ══════════════════════════════════════════════
+   PAN VERIFICATION — OWNER
+══════════════════════════════════════════════ */
+function verifyPan(inputId, stateId, digilockerId, nameInputId, enterBtnId, flagKey){
+  const input = document.getElementById(inputId);
+  const stateEl = document.getElementById(stateId);
+  const digiEl = document.getElementById(digilockerId);
+  const nameInput = document.getElementById(nameInputId);
+  const enterBtn = document.getElementById(enterBtnId);
+
+  const pan = input.value.trim().toUpperCase();
+  input.value = pan;
+
+  // Show spinner
+  stateEl.className = 'pan-state verifying';
+  stateEl.innerHTML = `<div class="spinner"></div><span>Verifying with NSDL database...</span>`;
+  stateEl.classList.remove('hidden');
+
+  setTimeout(() => {
+    if(pan.length === 10 && /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(pan)){
+      const fourth = pan[3];
+      const types = { P:'Personal (Individual)', C:'Company / Corporate', F:'Firm / LLP / Partnership', H:'Hindu Undivided Family (HUF)', B:'Body of Individuals', T:'Trust', J:'Artificial Juridical Person' };
+      const type = types[fourth] || 'Entity';
+      stateEl.className = 'pan-state verified';
+      stateEl.innerHTML = `
+        <div style="color:#35C400;font-size:1.2rem;">✓</div>
+        <div>
+          <div style="font-weight:700;font-size:0.88rem;">PAN Valid · ${type}</div>
+          <div style="font-size:0.75rem;color:var(--text2);margin-top:2px;font-family:'Space Mono';">${pan}</div>
+        </div>`;
+      digiEl.classList.remove('hidden');
+      nameInput.classList.remove('hidden');
+      enterBtn.classList.remove('hidden');
+      state[flagKey] = true;
+    } else {
+      stateEl.className = 'pan-state error';
+      stateEl.innerHTML = `
+        <div style="color:#D40018;font-size:1.2rem;">✗</div>
+        <div>
+          <div style="font-weight:700;font-size:0.88rem;">Invalid PAN format</div>
+          <div style="font-size:0.75rem;color:var(--text2);margin-top:2px;">Must be 10 characters: AAAAA9999A</div>
+        </div>`;
+    }
+  }, 1600);
+}
+
+document.getElementById('ownerPanBtn').addEventListener('click', () => {
+  verifyPan('ownerPanInput','ownerPanState','ownerDigilocker','ownerNameInput','ownerEnterBtn','ownerPanVerified');
+});
+document.getElementById('ownerPanInput').addEventListener('input', function(){ this.value = this.value.toUpperCase(); });
+
+document.getElementById('ownerEnterBtn').addEventListener('click', () => {
+  const name = document.getElementById('ownerNameInput').value.trim() || 'Rajesh';
+  setupOwnerDash(name);
+  showView('v-owner', true);
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('navHost').classList.add('active');
+  // Remove upgrade badge for host since they are now owner
+  document.getElementById('navHost').querySelector('.nav-upgrade')?.remove();
+});
+
+function setupOwnerDash(name){
+  // Update nav label
+  document.getElementById('navHost').querySelector('span').textContent = 'My Space';
+}
+
+/* ══════════════════════════════════════════════
+   PAN VERIFICATION — ALPHA
+══════════════════════════════════════════════ */
+document.getElementById('alphaPanBtn').addEventListener('click', () => {
+  verifyPan('alphaPanInput','alphaPanState','alphaDigilocker','alphaNameInput','alphaEnterBtn','alphaPanVerified');
+});
+document.getElementById('alphaPanInput').addEventListener('input', function(){ this.value = this.value.toUpperCase(); });
+
+document.getElementById('alphaEnterBtn').addEventListener('click', () => {
+  const name = document.getElementById('alphaNameInput').value.trim() || 'Priya';
+  setupAlphaDash(name);
+  showView('v-alpha', true);
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('navAlpha').classList.add('active');
+  document.getElementById('navAlpha').querySelector('.nav-upgrade')?.remove();
+});
+
+function setupAlphaDash(name){
+  const memberId = 'AL-' + Math.floor(1000+Math.random()*9000);
+  document.getElementById('alphaName').textContent = name;
+  document.getElementById('alphaMemberId').textContent = memberId;
+  document.getElementById('alphaAvatar').textContent = name[0].toUpperCase();
+
+  // Alpha profile card color
+  const pc = document.getElementById('alphaProfileCard');
+  pc.style.borderColor = '#7B00E0';
+  pc.style.background = '#7B00E008';
+  document.getElementById('alphaAvatar').style.background = 'linear-gradient(135deg,#7B00E0,#3B4FD8)';
+
+  buildAlphaSpaceList();
+}
+
+function buildAlphaSpaceList(){
+  const el = document.getElementById('alphaSpaceList');
+  el.innerHTML = SPACES.map(s => {
+    const own = ((100001/s.investment)*100).toFixed(2);
+    const ret = Math.round(100001*(5+(s.occ/100)*3)/100);
+    return `
+      <div onclick="selectAlphaSpace(${s.id})" style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;border:1.5px solid var(--border);background:var(--surface2);margin-bottom:10px;cursor:pointer;transition:0.18s;" id="alphaSpaceOpt${s.id}">
+        <div style="width:40px;height:40px;border-radius:10px;background:${s.color}20;border:1.5px solid ${s.color}50;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;">${s.emoji}</div>
+        <div style="flex:1;">
+          <div style="font-weight:700;font-size:0.9rem;">${s.name}</div>
+          <div style="font-size:0.72rem;color:var(--text2);">${s.loc} · ${s.occ}% occ</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:0.82rem;font-weight:700;font-family:'Space Mono';color:#35C400;">₹${ret.toLocaleString('en-IN')}/mo</div>
+          <div style="font-size:0.65rem;color:var(--text3);">${own}% own</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+window.selectAlphaSpace = function(spaceId){
+  const space = SPACES.find(s => s.id === spaceId);
+  if(!space) return;
+  state.alphaSpace = space;
+
+  // Highlight selection
+  document.querySelectorAll('[id^="alphaSpaceOpt"]').forEach(el => {
+    el.style.borderColor = 'var(--border)';
+    el.style.background = 'var(--surface2)';
+  });
+  const sel = document.getElementById('alphaSpaceOpt'+spaceId);
+  if(sel){ sel.style.borderColor = '#7B00E0'; sel.style.background = '#7B00E008'; }
+
+  document.getElementById('confirmInvestBtn').classList.remove('hidden');
+
+  // Update profile metrics
+  const own = ((100001/space.investment)*100).toFixed(2);
+  const ret = Math.round(100001*(5+(space.occ/100)*3)/100);
+  document.getElementById('alphaOwnPct').textContent = own+'%';
+  document.getElementById('alphaReturnVal').textContent = '₹'+ret.toLocaleString('en-IN');
+  document.getElementById('alphaChartTitle').textContent = space.name;
+  document.getElementById('alphaSpaceNameRow').textContent = space.name;
+  document.getElementById('alphaMonthRow').textContent = '₹'+ret.toLocaleString('en-IN');
+  document.getElementById('alphaAnnualRow').textContent = '₹'+(ret*12).toLocaleString('en-IN');
+};
+
+document.getElementById('confirmInvestBtn').addEventListener('click', () => {
+  if(!state.alphaSpace) return;
+  state.chartInits.alpha = false; // reset so chart re-inits with space data
+  const btn = document.getElementById('confirmInvestBtn');
+  btn.innerHTML = '<i class="fa-solid fa-check"></i> Investment Confirmed! 🎉';
+  btn.style.background = '#35C400';
+  btn.style.cursor = 'default';
+  btn.onclick = null;
+});
+
+/* ══════════════════════════════════════════════
+   OWNER MODEL DESC
+══════════════════════════════════════════════ */
+const MODEL_DESCS = {
+  ten:'CLUBICLES takes 10% of revenue. Includes: high-speed internet + 10% space repurposing. You keep 90% — weekly settlement.',
+  seventy:'CLUBICLES handles full operations, marketing & staffing. You receive 30% monthly. Zero effort model.',
+  lease:'Fixed guaranteed monthly rent. CLUBICLES keeps all revenue. Lowest risk, predictable income.',
+  basic:'₹10,001 setup + ₹101/day platform fee. You keep 100% of revenue. Daily settlement.'
+};
+function updateOwnerModel(){
+  const val = document.getElementById('ownerModelSelect').value;
+  document.getElementById('ownerModelDesc').textContent = MODEL_DESCS[val] || '';
+}
+document.getElementById('ownerModelSelect').addEventListener('change', updateOwnerModel);
+updateOwnerModel();
+
+document.getElementById('submitOwnerSpace').addEventListener('click', () => {
+  const name = document.getElementById('ownerSpaceName').value.trim();
+  if(!name){ alert('Enter a space name'); return; }
+  const btn = document.getElementById('submitOwnerSpace');
+  btn.innerHTML = '<i class="fa-solid fa-check"></i> Space Submitted · Verification in 24h';
+  btn.style.background = '#35C400';
+  btn.disabled = true;
+});
+
+/* ══════════════════════════════════════════════
+   BOTTOM NAV ROUTING
+══════════════════════════════════════════════ */
+document.getElementById('navExplore').addEventListener('click', () => {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('navExplore').classList.add('active');
+  showView('v-user', true);
+  buildBookingHistory();
+  buildNetworkSpacesList();
+});
+document.getElementById('navHost').addEventListener('click', () => {
+  if(state.ownerPanVerified){
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('navHost').classList.add('active');
+    showView('v-owner', true);
+  } else {
+    showView('v-ownerlogin');
+    document.getElementById('bottomNav').classList.add('hidden');
+  }
+});
+document.getElementById('navAlpha').addEventListener('click', () => {
+  if(state.alphaPanVerified){
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('navAlpha').classList.add('active');
+    showView('v-alpha', true);
+  } else {
+    showView('v-alphalogin');
+    document.getElementById('bottomNav').classList.add('hidden');
+  }
+});
+
+/* ══════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════ */
+showView('v-qr');
+
+})();
+</script>
+</body>
+</html>
